@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -190,6 +192,9 @@ fun TopHudBar(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -329,51 +334,53 @@ fun TopHudBar(
                     }
                 }
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val wattAccent = when {
-                        powerDemand <= 0f && generatedPower <= 0f -> FactoryColors.TextSecondary
-                        powerSatisfaction >= 0.99f -> FactoryColors.HatchDoneAccent
-                        powerSatisfaction > 0.01f -> FactoryColors.HatchAccent
-                        else -> FactoryColors.IncineratorAccent
-                    }
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(7.dp))
-                            .background(FactoryColors.GridCell)
-                            .border(1.dp, wattAccent.copy(alpha = 0.65f), RoundedCornerShape(7.dp))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                if (activeLayer == GridLayer.POWER) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = String.format(Locale.US, "⚡ %.1f / %.1fW", generatedPower, powerDemand),
-                            color = wattAccent,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace
-                        )
-                    }
+                        val wattAccent = when {
+                            powerDemand <= 0f && generatedPower <= 0f -> FactoryColors.TextSecondary
+                            powerSatisfaction >= 0.99f -> FactoryColors.HatchDoneAccent
+                            powerSatisfaction > 0.01f -> FactoryColors.HatchAccent
+                            else -> FactoryColors.IncineratorAccent
+                        }
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(7.dp))
+                                .background(FactoryColors.GridCell)
+                                .border(1.dp, wattAccent.copy(alpha = 0.65f), RoundedCornerShape(7.dp))
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = String.format(Locale.US, "⚡ %.1f / %.1fW", generatedPower, powerDemand),
+                                color = wattAccent,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Monospace
+                            )
+                        }
 
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(7.dp))
-                            .background(FactoryColors.CapacitorBody)
-                            .border(1.dp, FactoryColors.CapacitorAccent.copy(alpha = 0.65f), RoundedCornerShape(7.dp))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = String.format(
-                                Locale.US,
-                                "CAP %.0f/%.0f⚡",
-                                capacitorStored,
-                                capacitorCapacity
-                            ),
-                            color = FactoryColors.CapacitorCharge,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace
-                        )
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(7.dp))
+                                .background(FactoryColors.CapacitorBody)
+                                .border(1.dp, FactoryColors.CapacitorAccent.copy(alpha = 0.65f), RoundedCornerShape(7.dp))
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = String.format(
+                                    Locale.US,
+                                    "CAP %.0f/%.0f⚡",
+                                    capacitorStored,
+                                    capacitorCapacity
+                                ),
+                                color = FactoryColors.CapacitorCharge,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Monospace
+                            )
+                        }
                     }
                 }
             }
@@ -398,7 +405,7 @@ private fun LevelNavButton(
     ) {
         Text(
             text = label,
-            color = if (enabled) FactoryColors.TextPrimary else FactoryColors.TextMuted.copy(alpha = 0.4f),
+            color = if (enabled) FactoryColors.TextPrimary else FactoryColors.TextMuted,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold
         )

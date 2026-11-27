@@ -222,7 +222,7 @@ fun FactoryGameScreen(
                 }
                 Text(
                     text = "NO HINTS · NO HELP",
-                    color = FactoryColors.TextMuted,
+                    color = FactoryColors.TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.6.sp
@@ -256,7 +256,7 @@ fun FactoryGameScreen(
                 }
                 Text(
                     text = helpStatusNote?.takeIf { !showHelpDialog && !isHelpUnlocked } ?: currentLevel.hint,
-                    color = if (helpStatusNote != null && !isHelpUnlocked) FactoryColors.BeltChevron else FactoryColors.TextMuted,
+                    color = if (helpStatusNote != null && !isHelpUnlocked) FactoryColors.BeltChevron else FactoryColors.TextSecondary,
                     fontSize = 11.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

@@ -18,6 +18,7 @@ object LevelPackPower {
             height = 10,
             parBelts = 7,
             requiresPower = true,
+            isPowerWorld = true,
             newMechanicBadge = "ELECTRICITY",
             spawners = listOf(
                 PlacedTile(
@@ -63,6 +64,7 @@ object LevelPackPower {
             height = 10,
             parBelts = 14,
             requiresPower = true,
+            isPowerWorld = true,
             newMechanicBadge = "HYDRO POWER",
             spawners = listOf(
                 PlacedTile(
@@ -129,6 +131,7 @@ object LevelPackPower {
             height = 11,
             parBelts = 14,
             requiresPower = true,
+            isPowerWorld = true,
             newMechanicBadge = "CAPACITOR BANK",
             spawners = listOf(
                 PlacedTile(
@@ -178,6 +181,7 @@ object LevelPackPower {
             height = 11,
             parBelts = 16,
             requiresPower = true,
+            isPowerWorld = true,
             newMechanicBadge = "OVERCLOCK 2×",
             spawners = listOf(
                 PlacedTile(
@@ -233,6 +237,7 @@ object LevelPackPower {
             height = 12,
             parBelts = 26,
             requiresPower = true,
+            isPowerWorld = true,
             newMechanicBadge = "HIGH VOLTAGE",
             spawners = listOf(
                 PlacedTile(

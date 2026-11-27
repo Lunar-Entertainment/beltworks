@@ -396,7 +396,7 @@ object LevelRepository {
     fun isLevelUnlocked(levelId: Int, completedLevelIds: Set<Int>): Boolean {
         val level = allLevels.firstOrNull { it.id == levelId } ?: return false
         return when {
-            level.requiresPower -> levelId <= highestUnlockedPowerLevelId(completedLevelIds)
+            level.isPowerWorld -> levelId <= highestUnlockedPowerLevelId(completedLevelIds)
             level.isExpert -> levelId <= highestUnlockedExpertLevelId(completedLevelIds)
             else -> levelId <= highestUnlockedLevelId(completedLevelIds)
         }
@@ -404,7 +404,7 @@ object LevelRepository {
 
     fun nextLevelIdInMode(currentLevel: LevelConfig): Int? {
         val pool = when {
-            currentLevel.requiresPower -> powerLevels
+            currentLevel.isPowerWorld -> powerLevels
             currentLevel.isExpert -> expertLevels
             else -> standardLevels
         }

@@ -134,8 +134,8 @@ private fun computeDualLayerMetrics(
     val powerW = factoryWidth + FactorySimulation.POWER_PERIMETER * 2
     val powerH = factoryHeight + FactorySimulation.POWER_PERIMETER * 2
 
-    val baseW = if (requiresPower) factoryWidth + 0.9f else factoryWidth.toFloat()
-    val baseH = if (requiresPower) factoryHeight + 0.9f else factoryHeight.toFloat()
+    val baseW = factoryWidth.toFloat()
+    val baseH = factoryHeight.toFloat()
 
     val effectiveW = lerp(baseW, powerW.toFloat(), layerTransition)
     val effectiveH = lerp(baseH, powerH.toFloat(), layerTransition)
@@ -379,54 +379,6 @@ fun FactoryCanvas(
 
         val viewingPowerLayer = simulation.requiresPower && (activeLayer == GridLayer.POWER || layerTransition > 0.5f)
 
-        // When level requires power, render the outer/underneath Power Layer context
-        if (simulation.requiresPower) {
-            val powerFrameAlpha = lerp(0.32f, 1.0f, layerTransition)
-            drawRoundRect(
-                color = FactoryColors.PowerPerimeterCell.copy(alpha = powerFrameAlpha),
-                topLeft = Offset(powerMetrics.originX - 6f, powerMetrics.originY - 6f),
-                size = Size(
-                    powerMetrics.cellSize * simulation.powerWidth + 12f,
-                    powerMetrics.cellSize * simulation.powerHeight + 12f
-                ),
-                cornerRadius = CornerRadius(14f)
-            )
-            drawRoundRect(
-                color = FactoryColors.PowerGridBorder.copy(alpha = powerFrameAlpha),
-                topLeft = Offset(powerMetrics.originX - 6f, powerMetrics.originY - 6f),
-                size = Size(
-                    powerMetrics.cellSize * simulation.powerWidth + 12f,
-                    powerMetrics.cellSize * simulation.powerHeight + 12f
-                ),
-                cornerRadius = CornerRadius(14f),
-                style = Stroke(width = 2f)
-            )
-
-            for (py in 0 until simulation.powerHeight) {
-                for (px in 0 until simulation.powerWidth) {
-                    val pCoord = GridCoord(px, py)
-                    val isPerimeter = simulation.isOuterPerimeter(pCoord)
-                    val cellAlpha = if (viewingPowerLayer) {
-                        1.0f
-                    } else if (isPerimeter) {
-                        0.38f
-                    } else {
-                        0.22f
-                    }
-                    val topLeft = powerMetrics.cellTopLeft(pCoord)
-                    val terrain = simulation.getPowerTerrain(pCoord)
-                    drawPowerCellBackground(
-                        topLeft = topLeft,
-                        cellSize = powerMetrics.cellSize,
-                        terrain = terrain,
-                        isPerimeter = isPerimeter,
-                        beltPhase = beltPhase,
-                        alpha = cellAlpha
-                    )
-                }
-            }
-        }
-
         if (!viewingPowerLayer) {
             // Factory Layer primary rendering (100% opacity)
             drawRoundRect(
@@ -448,31 +400,6 @@ fun FactoryCanvas(
                 cornerRadius = CornerRadius(14f),
                 style = Stroke(width = 2f)
             )
-
-            // Draw perimeter power tiles dimmed around the Factory frame when on Factory Layer
-            if (simulation.requiresPower) {
-                for (py in 0 until simulation.powerHeight) {
-                    for (px in 0 until simulation.powerWidth) {
-                        val pCoord = GridCoord(px, py)
-                        if (simulation.isOuterPerimeter(pCoord)) {
-                            val pTile = simulation.getPowerTile(pCoord)
-                            if (pTile != PowerTile.Empty) {
-                                drawPowerTileEntity(
-                                    topLeft = powerMetrics.cellTopLeft(pCoord),
-                                    cellSize = powerMetrics.cellSize,
-                                    tile = pTile,
-                                    terrain = simulation.getPowerTerrain(pCoord),
-                                    capacitorCharge = simulation.getCapacitorCharge(pCoord),
-                                    transmissionEfficiency = simulation.getTransmissionEfficiency(pCoord),
-                                    hasMachineAbove = false,
-                                    beltPhase = beltPhase,
-                                    alpha = 0.45f
-                                )
-                            }
-                        }
-                    }
-                }
-            }
 
             // Pass 1: Grid cells, floor machines, and Bridge lower horizontal tracks
             val bridges = mutableListOf<Pair<GridCoord, TileEntity.Bridge>>()
@@ -502,25 +429,6 @@ fun FactoryCanvas(
                         cornerRadius = CornerRadius(factoryMetrics.cellSize * 0.12f),
                         style = Stroke(width = if (isHighlighted) 2.2f else 1.2f)
                     )
-
-                    // Subtle under-floor power indicator when a cable/capacitor sits underneath this cell
-                    if (simulation.requiresPower) {
-                        val underPowerCoord = simulation.factoryToPower(coord)
-                        val underPowerTile = simulation.getPowerTile(underPowerCoord)
-                        if (underPowerTile != PowerTile.Empty) {
-                            drawPowerTileEntity(
-                                topLeft = topLeft,
-                                cellSize = factoryMetrics.cellSize,
-                                tile = underPowerTile,
-                                terrain = simulation.getPowerTerrain(underPowerCoord),
-                                capacitorCharge = simulation.getCapacitorCharge(underPowerCoord),
-                                transmissionEfficiency = simulation.getTransmissionEfficiency(underPowerCoord),
-                                hasMachineAbove = simulation.getTile(coord).isPowerConsumer(),
-                                beltPhase = beltPhase,
-                                alpha = 0.25f
-                            )
-                        }
-                    }
 
                     val tile = simulation.getTile(coord)
                     when (tile) {
@@ -617,7 +525,42 @@ fun FactoryCanvas(
                 drawItemShape(item.type, center, itemRadius)
             }
         } else {
-            // Power Layer primary rendering:
+            // Power Layer primary rendering (only shown in Power Mode):
+            drawRoundRect(
+                color = FactoryColors.PowerPerimeterCell,
+                topLeft = Offset(powerMetrics.originX - 6f, powerMetrics.originY - 6f),
+                size = Size(
+                    powerMetrics.cellSize * simulation.powerWidth + 12f,
+                    powerMetrics.cellSize * simulation.powerHeight + 12f
+                ),
+                cornerRadius = CornerRadius(14f)
+            )
+            drawRoundRect(
+                color = FactoryColors.PowerGridBorder,
+                topLeft = Offset(powerMetrics.originX - 6f, powerMetrics.originY - 6f),
+                size = Size(
+                    powerMetrics.cellSize * simulation.powerWidth + 12f,
+                    powerMetrics.cellSize * simulation.powerHeight + 12f
+                ),
+                cornerRadius = CornerRadius(14f),
+                style = Stroke(width = 2f)
+            )
+
+            for (py in 0 until simulation.powerHeight) {
+                for (px in 0 until simulation.powerWidth) {
+                    val pCoord = GridCoord(px, py)
+                    val isPerimeter = simulation.isOuterPerimeter(pCoord)
+                    drawPowerCellBackground(
+                        topLeft = powerMetrics.cellTopLeft(pCoord),
+                        cellSize = powerMetrics.cellSize,
+                        terrain = simulation.getPowerTerrain(pCoord),
+                        isPerimeter = isPerimeter,
+                        beltPhase = beltPhase,
+                        alpha = 1.0f
+                    )
+                }
+            }
+
             // 1. Inner factory floor boundary outline
             drawRoundRect(
                 color = FactoryColors.BlueprintSilhouette.copy(alpha = 0.45f),

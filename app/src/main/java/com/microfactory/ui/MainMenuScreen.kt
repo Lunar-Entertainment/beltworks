@@ -128,9 +128,9 @@ fun MainMenuScreen(
 
     val modeLevels = remember(levels, menuMode) {
         when (menuMode) {
-            MenuMode.STANDARD -> levels.filter { !it.isExpert && !it.requiresPower }
-            MenuMode.EXPERT -> levels.filter { it.isExpert && !it.requiresPower }
-            MenuMode.POWER -> levels.filter { it.requiresPower }
+            MenuMode.STANDARD -> levels.filter { !it.isExpert && !it.isPowerWorld }
+            MenuMode.EXPERT -> levels.filter { it.isExpert && !it.isPowerWorld }
+            MenuMode.POWER -> levels.filter { it.isPowerWorld }
         }
     }
     val tierFilters = when (menuMode) {
@@ -509,7 +509,7 @@ fun MainMenuScreen(
             items(filteredLevels, key = { it.id }) { level ->
                 val record = records[level.id] ?: LevelRecord()
                 val isUnlocked = when {
-                    level.requiresPower -> level.id <= highestUnlockedPowerLevelId
+                    level.isPowerWorld -> level.id <= highestUnlockedPowerLevelId
                     level.isExpert -> level.id <= highestUnlockedExpertLevelId
                     else -> level.id <= highestUnlockedLevelId
                 }

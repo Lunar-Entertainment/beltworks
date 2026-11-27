@@ -11,8 +11,8 @@ object FactoryColors {
     val GridOuterFrame = Color(0xFF333D54)
 
     val TextPrimary = Color(0xFFF1F5F9)
-    val TextSecondary = Color(0xFF94A3B8)
-    val TextMuted = Color(0xFF64748B)
+    val TextSecondary = Color(0xFFA3B3C9)
+    val TextMuted = Color(0xFF8494AB)
 
     val BeltTrack = Color(0xFF262F42)
     val BeltRail = Color(0xFF52607A)

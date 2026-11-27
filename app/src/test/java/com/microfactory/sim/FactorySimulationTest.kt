@@ -350,6 +350,20 @@ class FactorySimulationTest {
         }
     }
 
+    private fun powerAllMachines(sim: FactorySimulation) {
+        if (!sim.requiresPower) return
+        for (px in 0 until sim.powerWidth) {
+            sim.setPowerTile(GridCoord(px, 0), PowerTile.WindTurbine)
+            sim.setPowerTile(GridCoord(px, 1), PowerTile.WindTurbine)
+        }
+        sim.setPowerTile(GridCoord(2, 1), PowerTile.CapacitorBank)
+        for (py in 2 until sim.powerHeight - 2) {
+            for (px in 2 until sim.powerWidth - 2) {
+                sim.setPowerTile(GridCoord(px, py), PowerTile.PowerCable())
+            }
+        }
+    }
+
     @Test
     fun milestoneLevelsAcrossAllTiersAreSolvable() {
         // Level 1: First Melt
@@ -363,6 +377,7 @@ class FactorySimulationTest {
         sim1.setTile(GridCoord(4, 5), TileEntity.Belt(Direction.WEST, Direction.EAST))
         sim1.setTile(GridCoord(5, 5), TileEntity.Belt(Direction.WEST, Direction.EAST))
         sim1.setTile(GridCoord(6, 5), TileEntity.Belt(Direction.WEST, Direction.SOUTH))
+        powerAllMachines(sim1)
         repeat(80) { if (!sim1.isComplete) sim1.tick() }
         assertTrue("Level 1 should complete", sim1.isComplete)
 
@@ -378,6 +393,7 @@ class FactorySimulationTest {
         sim9.setTile(GridCoord(6, 4), TileEntity.Belt(Direction.WEST, Direction.SOUTH))
         sim9.setTile(GridCoord(6, 5), TileEntity.Belt(Direction.NORTH, Direction.SOUTH))
         sim9.setTile(GridCoord(6, 6), TileEntity.Belt(Direction.NORTH, Direction.SOUTH))
+        powerAllMachines(sim9)
         repeat(120) { if (!sim9.isComplete) sim9.tick() }
         assertTrue("Level 9 should complete", sim9.isComplete)
 
@@ -393,6 +409,7 @@ class FactorySimulationTest {
         sim10.setTile(GridCoord(3, 5), TileEntity.Belt(Direction.NORTH, Direction.SOUTH))
         sim10.setTile(GridCoord(3, 6), TileEntity.Belt(Direction.NORTH, Direction.SOUTH))
         sim10.setTile(GridCoord(3, 7), TileEntity.Belt(Direction.NORTH, Direction.SOUTH))
+        powerAllMachines(sim10)
         repeat(120) { if (!sim10.isComplete) sim10.tick() }
         assertTrue("Level 10 should complete", sim10.isComplete)
 
@@ -407,6 +424,7 @@ class FactorySimulationTest {
         sim19.setTile(GridCoord(3, 5), TileEntity.Assembler(Direction.NORTH, Direction.EAST, Direction.SOUTH))
         sim19.setTile(GridCoord(3, 6), TileEntity.Belt(Direction.NORTH, Direction.SOUTH))
         sim19.setTile(GridCoord(3, 7), TileEntity.Belt(Direction.NORTH, Direction.SOUTH))
+        powerAllMachines(sim19)
         repeat(120) { if (!sim19.isComplete) sim19.tick() }
         assertTrue("Level 19 should complete", sim19.isComplete)
 
@@ -423,6 +441,7 @@ class FactorySimulationTest {
         sim31.setTile(GridCoord(6, 2), TileEntity.Belt(Direction.WEST, Direction.SOUTH))
         sim31.setTile(GridCoord(6, 3), TileEntity.Smelter(Direction.NORTH, Direction.SOUTH))
         for (y in 4..7) sim31.setTile(GridCoord(6, y), TileEntity.Belt(Direction.NORTH, Direction.SOUTH))
+        powerAllMachines(sim31)
         repeat(120) { if (!sim31.isComplete) sim31.tick() }
         assertTrue("Level 31 should complete", sim31.isComplete)
 
@@ -434,6 +453,7 @@ class FactorySimulationTest {
         sim35.setTile(GridCoord(3, 4), TileEntity.Smelter(Direction.WEST, Direction.EAST))
         sim35.setTile(GridCoord(4, 4), TileEntity.Belt(Direction.WEST, Direction.EAST))
         sim35.setTile(GridCoord(5, 4), TileEntity.Belt(Direction.WEST, Direction.EAST))
+        powerAllMachines(sim35)
         repeat(120) { if (!sim35.isComplete) sim35.tick() }
         assertTrue("Level 35 should complete", sim35.isComplete)
 
@@ -448,6 +468,7 @@ class FactorySimulationTest {
         sim45.setTile(GridCoord(6, 4), TileEntity.Belt(Direction.WEST, Direction.SOUTH))
         sim45.setTile(GridCoord(6, 5), TileEntity.Belt(Direction.NORTH, Direction.SOUTH))
         sim45.setTile(GridCoord(6, 6), TileEntity.Belt(Direction.NORTH, Direction.SOUTH))
+        powerAllMachines(sim45)
         repeat(80) { if (!sim45.isComplete) sim45.tick() }
         assertTrue("Level 45 should complete", sim45.isComplete)
 
@@ -460,6 +481,7 @@ class FactorySimulationTest {
         sim48.setTile(GridCoord(5, 4), TileEntity.Belt(Direction.EAST, Direction.WEST))
         sim48.setTile(GridCoord(4, 4), TileEntity.Assembler(Direction.WEST, Direction.EAST, Direction.SOUTH))
         for (y in 5..8) sim48.setTile(GridCoord(4, y), TileEntity.Belt(Direction.NORTH, Direction.SOUTH))
+        powerAllMachines(sim48)
         repeat(100) { if (!sim48.isComplete) sim48.tick() }
         assertTrue("Level 48 should complete", sim48.isComplete)
 
@@ -600,6 +622,7 @@ class FactorySimulationTest {
         // Wait: Motor Assembler at (5,9) receives Circuit from (4,9) WEST, Gear from (5,8) NORTH -> wait Motor Assembler (5,9) had (WEST, EAST, SOUTH)!
         // Let's update (5,9) Assembler to (WEST, NORTH, SOUTH) so it takes Circuit from (4,9) WEST and Gear from (5,8) NORTH!
         sim80.setTile(GridCoord(5, 9), TileEntity.Assembler(Direction.WEST, Direction.NORTH, Direction.SOUTH))
+        powerAllMachines(sim80)
 
         repeat(400) { if (!sim80.isComplete) sim80.tick() }
         assertTrue("Level 80 should complete", sim80.isComplete)
@@ -914,6 +937,26 @@ class FactorySimulationTest {
 
         repeat(100) { if (!sim141.isComplete) sim141.tick() }
         assertTrue("Level 141 should complete when powered", sim141.isComplete)
+    }
+
+    @Test
+    fun allLevelsHaveElectricityEnabledAndPreserveModeSeparation() {
+        assertEquals(145, LevelRepository.allLevels.size)
+        for (level in LevelRepository.allLevels) {
+            assertTrue("Level ${level.id} must have electricity enabled", level.requiresPower)
+        }
+        for (level in LevelRepository.standardLevels) {
+            assertFalse("Standard level ${level.id} must not be power world", level.isPowerWorld)
+        }
+        for (level in LevelRepository.expertLevels) {
+            assertFalse("Expert level ${level.id} must not be power world", level.isPowerWorld)
+        }
+        for (level in LevelRepository.powerLevels) {
+            assertTrue("Power level ${level.id} must be power world", level.isPowerWorld)
+        }
+        assertTrue(LevelRepository.isLevelUnlocked(141, emptySet()))
+        assertFalse(LevelRepository.isLevelUnlocked(142, emptySet()))
+        assertEquals(142, LevelRepository.nextLevelIdInMode(LevelRepository.getLevel(141)))
     }
 }
 

@@ -183,7 +183,7 @@ class MainActivity : ComponentActivity() {
                         FactoryGameScreen(
                             initialLevelId = currentLevelId,
                             highestUnlockedLevelId = when {
-                                activeLevel.requiresPower -> highestUnlockedPowerId
+                                activeLevel.isPowerWorld -> highestUnlockedPowerId
                                 activeLevel.isExpert -> highestUnlockedExpertId
                                 else -> highestUnlockedStandardId
                             },
